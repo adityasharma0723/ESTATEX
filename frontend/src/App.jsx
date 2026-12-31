@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import { loadUser } from './store/slices/authSlice';
@@ -52,6 +52,8 @@ import SiteAnalytics from './pages/admin/SiteAnalytics';
 // Shared
 import Chat from './pages/shared/Chat';
 
+function ScrollTop(){const {pathname}=useLocation();useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[pathname]);return null;}
+
 // Public layout with Navbar + Footer
 const PublicLayout = () => (
   <>
@@ -82,6 +84,7 @@ function App() {
 
   return (
     <Router>
+      <ScrollTop/>
       <Toaster
         position="top-right"
         toastOptions={{
