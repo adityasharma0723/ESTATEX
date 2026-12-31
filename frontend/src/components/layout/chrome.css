@@ -154,3 +154,8 @@
 }
 .ex-chrome-nav .ex-signup{background:rgba(72,102,80,.38);border-color:rgba(138,184,151,.42)}
 @media(prefers-reduced-transparency:reduce){.ex-chrome-nav .ex-nav-inner,.ex-chrome-nav.ex-nav-scrolled .ex-nav-inner{background:#172219;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Keep the approved translucent glass tint; avoid costly fixed-backdrop sampling
+   while the page travels under the nav. Active state remains visible. */
+.ex-chrome-nav .ex-nav-inner{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(19,29,22,.82)}
+.ex-chrome-nav .ex-reading-line{display:none}

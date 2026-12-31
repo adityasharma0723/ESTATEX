@@ -14,21 +14,14 @@ export default function Navbar(){
   const {user,isAuthenticated}=useSelector(s=>s.auth);
   const {darkMode}=useSelector(s=>s.ui);
   const [open,setOpen]=useState(false);
-  const [scrolled,setScrolled]=useState(false);
-  const menu=useRef(null), toggle=useRef(null), bar=useRef(null);
+  const menu=useRef(null), toggle=useRef(null);
   const location=useLocation();
   const dashboard=user?.role==='admin'?'/admin/dashboard':user?.role==='agent'?'/agent/dashboard':'/dashboard';
   function close(){menu.current?.close();}
   function expand(){ if(menu.current && !menu.current.open){ menu.current.showModal(); setOpen(true); } }
   useEffect(()=>{menu.current?.close()},[location.key]);
-  useEffect(()=>{
-    let raf=0;const update=()=>{raf=0;const y=window.scrollY;const max=document.documentElement.scrollHeight-window.innerHeight;bar.current?.style.setProperty('--reading',max>0?Math.min(1,y/max):0);setScrolled(y>18)};
-    const scroll=()=>{if(!raf)raf=requestAnimationFrame(update)};update();
-    window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);
-    return ()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);cancelAnimationFrame(raf)};
-  },[location.pathname]);
   return <>
-    <header ref={bar} className={'ex-chrome-nav'+(scrolled?' ex-nav-scrolled':'')} aria-label="EstateX navigation">
+    <header className="ex-chrome-nav" aria-label="EstateX navigation">
       <div className="ex-nav-inner">
         <Brand/>
         <nav className="ex-nav-links" aria-label="Primary navigation">{links.map(l=><NavLink key={l.to} to={l.to} end={l.to==='/'}>{l.label}</NavLink>)}</nav>
@@ -37,7 +30,6 @@ export default function Navbar(){
           {isAuthenticated? <><Link className="ex-icon-btn ex-desktop" to="/saved" aria-label="Saved properties" title="Saved properties"><HiHeart/></Link><Link className="ex-icon-btn ex-desktop" to="/chat" aria-label="Messages" title="Messages"><HiChat/></Link><Link className="ex-login ex-desktop" to={dashboard}>Account</Link></>:<><Link className="ex-login ex-desktop" to="/login">Log in</Link><Link className="ex-signup ex-desktop" to="/register">Join EstateX<span className="ex-join-icon" aria-hidden="true">+</span></Link></>}
           <button ref={toggle} className="ex-menu-trigger" onClick={expand} aria-haspopup="dialog" aria-expanded={open} aria-controls="estate-menu"><span>Menu</span><span className="ex-menu-lines" aria-hidden="true"><i/><i/></span></button>
         </div>
-        <div className="ex-reading-line" aria-hidden="true"/>
       </div>
     </header>
     <dialog ref={menu} id="estate-menu" className="ex-menu-dialog" aria-labelledby="estate-menu-title" onClose={()=>{setOpen(false);toggle.current?.focus()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
