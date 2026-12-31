@@ -1,139 +1,58 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HiSearch, HiLocationMarker } from 'react-icons/hi';
+import { HiSearch } from 'react-icons/hi';
 
-const Hero = () => {
-    const navigate = useNavigate();
-    const [searchData, setSearchData] = useState({
-        city: '',
-        propertyType: '',
-        status: 'For Sale',
-    });
+export const PROPERTY_TYPES = ['Apartment','Villa','House','Plot','Commercial','Penthouse'];
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        const params = new URLSearchParams();
-        if (searchData.city) params.set('city', searchData.city);
-        if (searchData.propertyType) params.set('propertyType', searchData.propertyType);
-        if (searchData.status) params.set('status', searchData.status);
-        navigate(`/properties?${params.toString()}`);
+export default function Hero() {
+  const navigate = useNavigate();
+  const scene = useRef(null);
+  const [searchData, setSearchData] = useState({city:'', propertyType:'', status:'For Sale'});
+  useEffect(() => {
+    const el = scene.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--scene-progress', Math.min(1, Math.max(0, -r.top / Math.max(r.height,1))).toFixed(3));
+      frame = 0;
     };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--pointer-x', ((e.clientX-r.left)/r.width-.5)*18+'px');
+      el.style.setProperty('--pointer-y', ((e.clientY-r.top)/r.height-.5)*12+'px');
+    };
+    const reset = () => { el.style.setProperty('--pointer-x','0px'); el.style.setProperty('--pointer-y','0px'); };
+    window.addEventListener('scroll',onScroll,{passive:true});
+    // Keep the hero still under the cursor; native scrolling drives a subtle parallax only.
+    update();
+    return () => { window.removeEventListener('scroll',onScroll); el.removeEventListener('pointermove',onMove); el.removeEventListener('pointerleave',reset); cancelAnimationFrame(frame); };
+  },[]);
+  function submit(e){
+    e.preventDefault();
+    const params = new URLSearchParams();
+    for (const [key,value] of Object.entries(searchData)) if(value.trim()) params.set(key,value.trim());
+    navigate('/properties?'+params.toString());
+  }
+  return <section ref={scene} className="ex-hero" aria-labelledby="ex-title">
+    <div className="ex-hero-meta"><span>REAL ESTATE, REIMAGINED.</span><span>INDIA &nbsp; / &nbsp;  PROPERTY DISCOVERY</span></div>
+    <div className="ex-hero-scene">
+      <h1 id="ex-title" className="ex-monument"><span>Beyond</span><em>ordinary.</em></h1>
+      <div className="ex-model-wrap">
+        <img className="ex-hero-model" src="/editorial/model.webp" alt="Architectural concept model of a modern limestone and timber villa" fetchPriority="high" />
+      </div>
+      <div className="ex-hero-caption"><span>THE ART OF LIVING WELL.</span><span>Illustrative architectural concept</span></div>
 
-    return (
-        <section className="relative min-h-[90vh] flex items-center overflow-hidden">
-            {/* Background */}
-            <div className="absolute inset-0">
-                <img
-                    src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80"
-                    alt="Modern luxury home"
-                    className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-white/70 dark:bg-dark/80" />
-            </div>
-
-            {/* Floating shapes */}
-            <div className="absolute top-20 right-20 w-72 h-72 bg-primary/20 rounded-full blur-3xl" />
-            <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
-
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-                <div className="max-w-2xl">
-                    {/* Badge */}
-                    <div className="inline-flex items-center space-x-2 bg-gray-900/10 dark:bg-white/10 backdrop-blur-sm border border-gray-300 dark:border-white/20 rounded-full px-4 py-1.5 mb-6 animate-fade-in">
-                        <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                        <span className="text-sm text-gray-700 dark:text-white/80">Over 10,000+ properties listed</span>
-                    </div>
-
-                    <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight animate-slide-up">
-                        Find Your{' '}
-                        <span className="text-primary">
-                            Dream Home
-                        </span>
-                        , Effortlessly
-                    </h1>
-
-                    <p className="mt-6 text-lg text-gray-600 dark:text-gray-300 max-w-lg animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                        Discover premium properties, connect with verified agents, and make your real estate journey seamless with EstateX.
-                    </p>
-
-                    {/* Search card */}
-                    <form
-                        onSubmit={handleSearch}
-                        className="mt-10 bg-gray-100/70 dark:bg-white/10 backdrop-blur-xl rounded-2xl border border-gray-300 dark:border-white/20 p-4 animate-slide-up"
-                        style={{ animationDelay: '0.2s' }}
-                    >
-                        {/* Toggle */}
-                        <div className="flex gap-2 mb-4">
-                            {['For Sale', 'For Rent'].map((status) => (
-                                <button
-                                    key={status}
-                                    type="button"
-                                    onClick={() => setSearchData({ ...searchData, status })}
-                                    title={`Show properties ${status}`}
-                                    className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${searchData.status === status
-                                            ? 'bg-primary text-white'
-                                            : 'bg-gray-200 dark:bg-white/10 text-gray-600 dark:text-white/70 hover:bg-gray-300 dark:hover:bg-white/20'
-                                        }`}
-                                >
-                                    {status}
-                                </button>
-                            ))}
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row gap-3">
-                            <div className="relative flex-1">
-                                <HiLocationMarker className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-white/40" />
-                                <input
-                                    type="text"
-                                    placeholder="Enter city or location"
-                                    value={searchData.city}
-                                    onChange={(e) => setSearchData({ ...searchData, city: e.target.value })}
-                                    className="w-full pl-10 pr-4 py-3 bg-white dark:bg-white/10 border border-gray-300 dark:border-white/20 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-white/40 rounded-xl focus:outline-none focus:border-primary"
-                                />
-                            </div>
-
-                            <select
-                                value={searchData.propertyType}
-                                onChange={(e) => setSearchData({ ...searchData, propertyType: e.target.value })}
-                                className="px-4 py-3 bg-white dark:bg-white/10 border border-gray-300 dark:border-white/20 text-gray-900 dark:text-white rounded-xl focus:outline-none focus:border-primary appearance-none"
-                            >
-                                <option value="" className="text-gray-900">All Types</option>
-                                <option value="Apartment" className="text-gray-900">Apartment</option>
-                                <option value="Villa" className="text-gray-900">Villa</option>
-                                <option value="House" className="text-gray-900">House</option>
-                                <option value="Plot" className="text-gray-900">Plot</option>
-                                <option value="Commercial" className="text-gray-900">Commercial</option>
-                                <option value="Penthouse" className="text-gray-900">Penthouse</option>
-                            </select>
-
-                            <button
-                                type="submit"
-                                title="Search for properties"
-                                className="px-8 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2"
-                            >
-                                <HiSearch className="w-5 h-5" />
-                                <span>Search</span>
-                            </button>
-                        </div>
-                    </form>
-
-                    {/* Stats */}
-                    <div className="mt-10 grid grid-cols-4 gap-6 animate-slide-up" style={{ animationDelay: '0.3s' }}>
-                        {[
-                            { value: '10K+', label: 'Listings' },
-                            { value: '5K+', label: 'Happy Buyers' },
-                            { value: '200+', label: 'Cities' },
-                            { value: '500+', label: 'Agents' },
-                        ].map((stat) => (
-                            <div key={stat.label} className="text-center sm:text-left">
-                                <p className="font-mono text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-                                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">{stat.label}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
-};
-
-export default Hero;
+    </div>
+    <form className="ex-search" onSubmit={submit} aria-label="Find a property">
+      <div className="ex-search-tabs" role="group" aria-label="Listing status">
+        {['For Sale','For Rent'].map(status=><button key={status} type="button" aria-pressed={searchData.status===status} onClick={()=>setSearchData(s=>({...s,status}))}>{status==='For Sale'?'Buy':'Rent'}</button>)}
+      </div>
+      <label><span>Location</span><input value={searchData.city} onChange={e=>setSearchData(s=>({...s,city:e.target.value}))} placeholder="City or neighbourhood" aria-label="City or neighbourhood"/></label>
+      <label><span>Property type</span><select value={searchData.propertyType} onChange={e=>setSearchData(s=>({...s,propertyType:e.target.value}))} aria-label="Property type"><option value="">All properties</option>{PROPERTY_TYPES.map(type=><option key={type}>{type}</option>)}</select></label>
+      <button type="submit" className="ex-btn ex-search-submit"><HiSearch aria-hidden="true"/> Explore properties</button>
+    </form>
+    <div className="ex-scroll-note"><span>SCROLL TO DISCOVER</span><span className="ex-scroll-rule"/></div>
+  </section>;
+}
