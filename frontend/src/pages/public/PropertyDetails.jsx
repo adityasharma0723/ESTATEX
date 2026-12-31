@@ -12,7 +12,7 @@ const PropertyDetails = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const { current: property, loading } = useSelector((state) => state.properties);
+    const { current: property, loading, error } = useSelector((state) => state.properties);
     const { isAuthenticated, user } = useSelector((state) => state.auth);
     const [activeImg, setActiveImg] = useState(0);
     const [inquiry, setInquiry] = useState({ message: '', phone: '' });
@@ -78,6 +78,7 @@ const PropertyDetails = () => {
         toast.success('Added to compare list!');
     };
 
+    if (!loading && error) return <div className="min-h-screen pt-32 px-6 text-center"><p>Property unavailable.</p><Link to="/properties" className="text-primary underline">Back to properties</Link></div>;
     if (loading || !property) {
         return (
             <div className="min-h-screen bg-gray-50 dark:bg-dark pt-20">

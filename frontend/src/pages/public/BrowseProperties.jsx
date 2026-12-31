@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchProperties, setFilters, resetFilters, addPropertyRealTime, updatePropertyRealTime, removePropertyRealTime } from '../../store/slices/propertySlice';
 import PropertyCard from '../../components/property/PropertyCard';
@@ -16,32 +16,24 @@ const BrowseProperties = () => {
     const [localSearch, setLocalSearch] = useState('');
     const debounceRef = useRef(null);
 
-    // Sync URL params to filters on mount
+    // Treat navigation URLs as the source of truth, including same-page menu/footer links.
     useEffect(() => {
-        const params = {};
-        for (const [key, value] of searchParams.entries()) {
-            params[key] = value;
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        const defaults = { city:'',propertyType:'',status:'',minPrice:'',maxPrice:'',bedrooms:'',sort:'newest',search:'',page:1 };
+        const params = { ...defaults };
+        for (const [key,value] of searchParams.entries()) {
+            if (Object.hasOwn(defaults,key)) params[key] = value;
         }
-        if (Object.keys(params).length > 0) {
-            dispatch(setFilters(params));
-            // Sync local text state too
-            if (params.city) setLocalCity(params.city);
-            if (params.search) setLocalSearch(params.search);
-        }
-    }, []);
-
-    // Fetch when filters change
-    useEffect(() => {
-        const params = {};
-        Object.entries(filters).forEach(([key, value]) => {
-            if (value) params[key] = value;
-        });
-        dispatch(fetchProperties(params));
-    }, [filters, dispatch]);
+        dispatch(setFilters(params));
+        setLocalCity(params.city);
+        setLocalSearch(params.search);
+        const activeParams = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== ''));
+        const request = dispatch(fetchProperties(activeParams));
+        return () => { clearTimeout(debounceRef.current); request.abort(); };
+    }, [searchParams, dispatch]);
 
     const handleFilterChange = (key, value) => {
-        const newFilters = { ...filters, [key]: value, page: 1 };
-        dispatch(setFilters(newFilters));
+        const newFilters = { ...filters, [key]: value, page: key === 'page' ? value : 1 };
         const params = new URLSearchParams();
         Object.entries(newFilters).forEach(([k, v]) => {
             if (v) params.set(k, v);
@@ -65,7 +57,7 @@ const BrowseProperties = () => {
         setLocalSearch('');
     };
 
-    const activeFilterCount = Object.values(filters).filter(v => v && v !== 'newest').length;
+    const activeFilterCount = Object.entries(filters).filter(([key,v]) => key !== 'page' && v && v !== 'newest').length;
 
     // Real-time socket events
     useEffect(() => {
@@ -92,51 +84,15 @@ const BrowseProperties = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-dark pt-20">
-            {/* Hero — Image background with adaptive overlay (matching Home) */}
-            <div className="relative min-h-[70vh] flex items-center overflow-hidden">
-                <div className="absolute inset-0">
-                    <img
-                        src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80"
-                        alt="Luxury property"
-                        className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/75 to-white/40 dark:from-dark/90 dark:via-dark/70 dark:to-dark/40" />
+            <section className="relative min-h-[42vh] flex items-end overflow-hidden bg-[#30362d] text-[#f2e8d8]">
+                <img src="/editorial/residence.webp" alt="Architectural concept residence" className="absolute inset-0 w-full h-full object-cover opacity-45"/>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#252b23] to-transparent"/>
+                <div className="relative max-w-7xl w-full mx-auto px-6 sm:px-10 py-14 lg:py-20">
+                    <p className="uppercase tracking-[.21em] text-xs font-medium mb-5">EXPLORE / ESTATEX COLLECTION</p>
+                    <h1 className="text-5xl md:text-7xl font-medium tracking-tight leading-none">Find your<br/><span className="font-serif italic font-normal">own space.</span></h1>
+                    <p className="max-w-xl text-base mt-5 opacity-90">Search for a matching property by location, type or budget.</p>
                 </div>
-
-                {/* Floating shapes */}
-                <div className="absolute top-20 right-20 w-72 h-72 bg-primary/20 rounded-full blur-3xl" />
-                <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
-
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-                    <div className="max-w-xl">
-                        <div className="inline-flex items-center gap-2 bg-gray-900/10 dark:bg-white/10 backdrop-blur-sm border border-gray-300 dark:border-white/20 rounded-full px-4 py-1.5 mb-6 animate-fade-in">
-                            <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                            <span className="text-sm text-gray-700 dark:text-white/80 font-medium">Verified & RERA Compliant</span>
-                        </div>
-                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white leading-tight animate-slide-up">
-                            Find Your{' '}
-                            <span className="bg-gradient-to-r from-primary-light to-secondary bg-clip-text text-transparent">
-                                Perfect Property
-                            </span>
-                        </h1>
-                        <p className="mt-5 text-lg text-gray-600 dark:text-gray-300 leading-relaxed animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                            Browse thousands of verified listings across India — apartments, villas, plots, and commercial spaces.
-                        </p>
-                        <div className="flex gap-8 mt-10 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                            {[
-                                { value: `${pagination?.total || '10K+'}`, label: 'Properties' },
-                                { value: '12+', label: 'Cities' },
-                                { value: '500+', label: 'Agents' },
-                            ].map((stat) => (
-                                <div key={stat.label}>
-                                    <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">{stat.value}</p>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{stat.label}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
 
             {/* Quick Type Filters — Horizontal bar below hero */}
             <div className="bg-white dark:bg-dark-card border-b border-gray-100 dark:border-dark-border">
@@ -288,9 +244,9 @@ const BrowseProperties = () => {
                                     <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
                                         <HiShieldCheck className="w-4 h-4 text-primary" />
                                     </div>
-                                    <p className="text-sm font-semibold text-gray-900 dark:text-white">100% Verified</p>
+                                    <p className="text-sm font-semibold text-gray-900 dark:text-white">Listing information</p>
                                 </div>
-                                <p className="text-xs text-gray-500 dark:text-dark-text leading-relaxed">All properties on EstateX are verified by our team and RERA compliant.</p>
+                                <p className="text-xs text-gray-500 dark:text-dark-text leading-relaxed">Review listing details and relevant property documentation before deciding.</p>
                             </div>
                         </div>
                     </div>
@@ -395,9 +351,9 @@ const BrowseProperties = () => {
                         <div className="px-10 sm:px-16">
                             <h3 className="text-2xl sm:text-3xl font-bold text-white">Can&apos;t find what you&apos;re looking for?</h3>
                             <p className="text-white/60 mt-2">Our agents can help you find the perfect property. Get in touch today.</p>
-                            <a href="/contact" className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-colors">
-                                Contact an Agent →
-                            </a>
+                            <Link to="/contact" className="inline-flex items-center gap-2 mt-6 px-6 py-3 bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl transition-colors">
+                                Contact an Agent
+                            </Link>
                         </div>
                     </div>
                 </div>
