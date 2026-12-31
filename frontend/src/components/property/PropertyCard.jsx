@@ -52,10 +52,10 @@ const PropertyCard = ({ property, onSaveToggle }) => {
         <Link
             to={`/properties/${property._id}`}
             title={`View details for ${property.title}`}
-            className="group block bg-white dark:bg-dark-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-dark-border hover:border-primary/30"
+            className="ex-property-card group block bg-white dark:bg-dark-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-dark-border hover:border-primary/30"
         >
             {/* Image */}
-            <div className="relative aspect-[4/3] overflow-hidden">
+            <div className="ex-prop-image relative aspect-[4/3] overflow-hidden">
                 <img
                     src={property.images?.[0] || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600'}
                     alt={property.title}
