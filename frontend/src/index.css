@@ -12,22 +12,22 @@
   --color-text-primary: #1A1A1A;
   --color-text-secondary: #6B6B6B;
   
-  --color-primary: #B5651D;
-  --color-primary-dark: #965318;
-  --color-primary-light: #d1823a;
+  --color-primary: #665b43;
+  --color-primary-dark: #443e2e;
+  --color-primary-light: #ad9470;
   
-  --color-secondary: #2F4F3F;
-  --color-accent: #B5651D; /* Fallback for existing accent classes */
+  --color-secondary: #4e5b45;
+  --color-accent: #665b43; /* Fallback for existing accent classes */
   
   --color-border-light: #E8E4DD;
   --color-error: #C4453A;
   --color-danger: #C4453A; /* Fallback for existing danger classes */
-  --color-success: #2F4F3F; /* Secondary acts as success */
+  --color-success: #4e5b45; /* Secondary acts as success */
   
-  --color-dark: #0f172a;
-  --color-dark-card: #1e293b;
-  --color-dark-border: #334155;
-  --color-dark-text: #94a3b8;
+  --color-dark: #262c25;
+  --color-dark-card: #343b32;
+  --color-dark-border: #4b5448;
+  --color-dark-text: #b7b6aa;
 }
 
 /* Base styles */
@@ -42,7 +42,7 @@ body {
 /* Dark mode base */
 .dark body,
 .dark {
-  background-color: #0f172a;
+  background-color: #262c25;
   color: #e2e8f0;
 }
 
@@ -56,11 +56,11 @@ body {
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #1e293b;
+  background: #343b32;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: #b7b6aa;
   border-radius: 4px;
 }
 
@@ -146,7 +146,7 @@ body {
 }
 
 .dark .skeleton {
-  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background: linear-gradient(90deg, #343b32 25%, #4b5448 50%, #343b32 75%);
   background-size: 200% 100%;
 }
 
@@ -166,3 +166,10 @@ body {
   width: 100%;
   border-radius: 12px;
 }
+/* Editorial navigation and global palette, keeping existing dropdown and auth behavior. */
+.ex-nav{background:#eae2d4f2!important;border-color:#352b1e24!important;box-shadow:none;}
+.ex-nav .ex-logo{font-weight:680;font-size:1.55rem;letter-spacing:-.08em;color:#252820;}
+.ex-nav .ex-logo-mark{height:28px;width:28px;background:#333b2f;color:#f2e9d8;border-radius:0;display:grid;place-items:center;font-size:.9rem;}
+.ex-nav .ex-menu-link{border-radius:0!important;font-size:.85rem;font-weight:500;}
+.dark .ex-nav{background:#292e26f6!important;} .dark .ex-nav .ex-logo{color:#ece3d1;}
+.ex-foot{background:#252c23!important;}

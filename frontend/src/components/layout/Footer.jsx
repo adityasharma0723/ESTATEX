@@ -1,91 +1,28 @@
 import { Link } from 'react-router-dom';
-import { HiMail, HiPhone, HiLocationMarker } from 'react-icons/hi';
+import { useEffect, useRef } from 'react';
+import Brand,{EstateMark} from './Brand';
+import './chrome.css';
 
-const Footer = () => {
-    return (
-        <footer className="bg-gray-900 dark:bg-dark text-gray-300">
-            {/* Main footer */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-                    {/* Brand */}
-                    <div>
-                        <Link to="/" className="flex items-center space-x-2 mb-4">
-                            <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-                                <span className="font-serif text-white font-bold text-lg">E</span>
-                            </div>
-                            <span className="font-serif text-xl font-bold text-white">
-                                Estate<span className="text-primary-light">X</span>
-                            </span>
-                        </Link>
-                        <p className="text-gray-400 text-sm leading-relaxed">
-                            Your trusted partner in finding the perfect property. Premium listings, verified agents, and seamless experiences.
-                        </p>
-
-                    </div>
-
-                    {/* Quick Links */}
-                    <div>
-                        <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-                        <ul className="space-y-2">
-                            {[
-                                { to: '/properties', label: 'Browse Properties' },
-                                { to: '/about', label: 'About Us' },
-                                { to: '/blog', label: 'Blog' },
-                                { to: '/faq', label: 'FAQ' },
-                                { to: '/contact', label: 'Contact Us' },
-                            ].map((link) => (
-                                <li key={link.to}>
-                                    <Link to={link.to} className="text-gray-400 hover:text-primary text-sm transition-colors">
-                                        {link.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Property Types */}
-                    <div>
-                        <h4 className="text-white font-semibold mb-4">Property Types</h4>
-                        <ul className="space-y-2">
-                            {['Apartments', 'Villas', 'Plots', 'Commercial', 'Penthouse'].map((type) => (
-                                <li key={type}>
-                                    <Link to={`/properties?propertyType=${type.slice(0, -1)}`} className="text-gray-400 hover:text-primary text-sm transition-colors">
-                                        {type}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Contact */}
-                    <div>
-                        <h4 className="text-white font-semibold mb-4">Contact Us</h4>
-                        <ul className="space-y-3">
-                            <li className="flex items-start space-x-3">
-                                <HiLocationMarker className="w-5 h-5 text-primary mt-0.5" />
-                                <span className="text-gray-400 text-sm">123 Business District, Mumbai, MH 400001</span>
-                            </li>
-                            <li className="flex items-center space-x-3">
-                                <HiPhone className="w-5 h-5 text-primary" />
-                                <span className="text-gray-400 text-sm">+91 98765 43210</span>
-                            </li>
-                            <li className="flex items-center space-x-3">
-                                <HiMail className="w-5 h-5 text-primary" />
-                                <span className="text-gray-400 text-sm">hello@estatex.com</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            {/* Bottom bar */}
-            <div className="border-t border-gray-800 dark:border-dark-border">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center text-sm text-gray-500">
-                    <p>© {new Date().getFullYear()} EstateX. All rights reserved.</p>
-                </div>
-            </div>
-        </footer>
-    );
-};
-
-export default Footer;
+const sections=[{title:'Discover',links:[['/properties','All properties'],['/about','Our story'],['/blog','Journal'],['/faq','FAQs'],['/contact','Contact']]},{title:'Property collection',links:['Apartment','Villa','Plot','Commercial','Penthouse'].map(t=>['/properties?propertyType='+t,t])}];
+export default function Footer(){
+  const ref=useRef(null);
+  useEffect(()=>{
+    if(!ref.current || !('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const node=ref.current; const ob=new IntersectionObserver(([e])=>{if(e.isIntersecting){node.classList.add('ex-footer-in');ob.unobserve(node)}},{threshold:.08});
+    ob.observe(node);return()=>ob.disconnect();
+  },[]);
+  const top=()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  return <footer ref={ref} className="ex-chrome-footer">
+    <div className="ex-footer-intro">
+      <div className="ex-footer-head"><span className="ex-chrome-eyebrow">Your next chapter</span><h2>Find your<br/>kind of space.</h2><p>Explore thoughtful homes, distinctive architecture and spaces that fit the way you live.</p><Link className="ex-footer-cta" to="/properties">Explore properties</Link></div>
+      <Link to="/contact" className="ex-footer-image"><img src="/editorial/doorway.webp" alt="Architectural arch framing an elegant residence" loading="lazy"/><span><small>Have something in mind?</small><strong>Let's talk.</strong></span></Link>
+    </div>
+    <div className="ex-footer-links">
+      <div className="ex-footer-brand"><Brand/><p>Real estate, reimagined.<br/>Discover a different perspective on property.</p></div>
+      {sections.map(s=><section key={s.title} aria-label={s.title}><h3>{s.title}</h3><ul>{s.links.map(([href,name])=><li key={href}><Link to={href} onClick={()=>window.scrollTo({top:0,behavior:"instant"})}>{name}</Link></li>)}</ul></section>)}
+      <div className="ex-footer-contact"><h3>Get in touch</h3><p>Questions about a listing or EstateX?</p><Link to="/contact" className="ex-footer-contact-link">Contact EstateX</Link><button onClick={top} className="ex-to-top">Back to top <span aria-hidden="true">⌃</span></button></div>
+    </div>
+    <div className="ex-footer-signature" aria-hidden="true"><span>EstateX</span><EstateMark className="ex-footer-glyph"/></div>
+    <div className="ex-footer-bottom"><small>© {new Date().getFullYear()} EstateX. All rights reserved.</small><small>PROPERTY DISCOVERY · INDIA</small><button onClick={top}>Back to top</button></div>
+  </footer>
+}
