@@ -195,3 +195,47 @@
 }
 /* The capsule sits above the content without an opaque full-width header. */
 @media(min-width:641px){.ex-film-pin{top:88px;height:calc(100svh - 88px)}.ex-manifesto .ex-film-pin{top:0;height:auto}}
+
+/* Scroll performance pass: ordinary document flow; only brief compositor-friendly
+   entry animations. No pinned viewport, per-frame animation or repaint-heavy clips. */
+.ex-film,.ex-model-chapter.ex-explode,.ex-portal,.ex-dusk,.ex-manifesto{height:auto}
+.ex-film .ex-film-pin{position:relative;top:auto;height:clamp(520px,86svh,880px);min-height:0;transform:none;overflow:hidden}
+.ex-model-chapter .ex-film-pin{height:auto;min-height:clamp(560px,86svh,880px)}
+.ex-model-layout{min-height:clamp(560px,86svh,880px);padding-top:5.2rem;padding-bottom:4.6rem;opacity:1;transform:none}
+.ex-still-villa{min-height:0;height:100%;max-height:650px;contain:layout paint}
+.ex-still-villa img{max-height:620px;transform:none;filter:none}
+.ex-still-assemble .ex-still-solid{opacity:1}
+.ex-still-assemble .ex-still-wire{opacity:0}
+.ex-film-revealed .ex-still-assemble .ex-still-solid{animation:ex-architecture-solid .68s ease-out both}
+.ex-film-revealed .ex-still-assemble .ex-still-wire{animation:ex-architecture-wire .68s ease-out both}
+@keyframes ex-architecture-solid{from{opacity:0}to{opacity:1}}
+@keyframes ex-architecture-wire{from{opacity:1}to{opacity:0}}
+.ex-still-explode img,.ex-model-word,.ex-model-layout,.ex-dusk .ex-film-pin>img,.ex-dusk-title,.ex-portal-right,.ex-manifesto-first,.ex-manifesto-second,.ex-manifesto-mask img{transform:none;opacity:1;will-change:auto}
+.ex-model-word{opacity:.75}
+.ex-portal .ex-portal-frame{transform:translate3d(-50%,-50%,0);clip-path:none;border-radius:48% 48% 0 0 / 24% 24% 0 0;overflow:hidden;filter:none;box-shadow:none;will-change:auto}
+.ex-portal .ex-portal-title{transform:translateY(-50%);opacity:1}
+.ex-portal-frame img{transform:none}
+.ex-film-revealed .ex-film-copy,.ex-film-revealed .ex-dusk-title,.ex-film-revealed .ex-manifesto-inner{animation:ex-film-enter .46s cubic-bezier(.22,.68,.27,1) both}
+@keyframes ex-film-enter{from{opacity:.75;translate:0 12px}to{opacity:1;translate:0 0}}
+.ex-manifesto .ex-film-pin{height:auto;min-height:clamp(440px,60vh,740px)}
+.ex-v2 .ex-hero .ex-monument>span,.ex-v2 .ex-hero .ex-monument>em{transform:none;will-change:auto}
+.ex-v2 .ex-hero .ex-model-wrap{transform:translateY(18px);transition:none;will-change:auto}
+.ex-v2 .ex-hero-model{filter:none;animation:ex-model-in .65s cubic-bezier(.22,.68,.27,1) both}
+.ex-v2 .ex-monument>span,.ex-v2 .ex-monument>em{animation-duration:.55s}
+.ex-scroll-rule:after{animation:none}
+@media(max-width:640px){
+ .ex-film .ex-film-pin{height:auto;min-height:500px}
+ .ex-model-chapter .ex-film-pin,.ex-model-layout{min-height:560px}
+ .ex-model-layout{padding-top:3.5rem;padding-bottom:4rem}
+ .ex-still-villa{min-height:245px;max-height:330px;height:auto}
+ .ex-still-villa img{height:auto}
+ .ex-portal .ex-film-pin,.ex-dusk .ex-film-pin{height:clamp(500px,80svh,680px)}
+ .ex-portal .ex-portal-title{transform:translateY(-50%);opacity:1}
+ .ex-v2 .ex-hero .ex-model-wrap{transform:translateY(6px)}
+ .ex-film-revealed .ex-still-assemble .ex-still-solid{animation:none;opacity:1}
+ .ex-film-revealed .ex-still-assemble .ex-still-wire{animation:none;display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .ex-film-revealed .ex-film-copy,.ex-film-revealed .ex-dusk-title,.ex-film-revealed .ex-manifesto-inner,.ex-film-revealed .ex-still-assemble img{animation:none!important}
+ .ex-still-assemble .ex-still-solid{opacity:1}.ex-still-assemble .ex-still-wire{opacity:0}
+}
