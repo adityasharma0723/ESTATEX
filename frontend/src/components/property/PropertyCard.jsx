@@ -8,11 +8,11 @@ import API from '../../api/axios';
 import toast from 'react-hot-toast';
 import { useState } from 'react';
 
-const PropertyCard = ({ property, onSaveToggle }) => {
+const PropertyCard = ({ property, onSaveToggle, initiallySaved=false }) => {
     const dispatch = useDispatch();
     const { isAuthenticated } = useSelector((state) => state.auth);
     const { compareList } = useSelector((state) => state.ui);
-    const [saved, setSaved] = useState(false);
+    const [saved, setSaved] = useState(initiallySaved);
 
     const isInCompare = compareList.find(p => p._id === property._id);
 
@@ -49,22 +49,19 @@ const PropertyCard = ({ property, onSaveToggle }) => {
     };
 
     return (
-        <Link
-            to={`/properties/${property._id}`}
-            title={`View details for ${property.title}`}
-            className="ex-property-card group block bg-white dark:bg-dark-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-dark-border hover:border-primary/30"
-        >
+        <article className="ex-property-card group block relative bg-white dark:bg-dark-card rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-dark-border hover:border-primary/30">
+            <Link to={`/properties/${property._id}`} className="absolute inset-0 z-10" aria-label={`View details for ${property.title}`} />
             {/* Image */}
             <div className="ex-prop-image relative aspect-[4/3] overflow-hidden">
                 <img
-                    src={property.images?.[0] || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600'}
-                    alt={property.title}
+                    src={property.images?.[0] || '/editorial/residence.webp'}
+                    alt={property.images?.length?property.title:"Illustrative architectural concept"}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
                 {/* Badges */}
-                <div className="absolute top-3 left-3 flex gap-2">
+                <div className="absolute top-3 left-3 right-20 flex flex-wrap gap-1">
                     <span className={`px-3 py-1 rounded-full text-xs font-semibold text-white ${property.status === 'For Sale' ? 'bg-secondary' : 'bg-primary'
                         }`}>
                         {property.status}
@@ -77,10 +74,10 @@ const PropertyCard = ({ property, onSaveToggle }) => {
                 </div>
 
                 {/* Actions */}
-                <div className="absolute top-3 right-3 flex gap-2">
+                <div className="absolute top-3 right-3 z-20 flex gap-2">
                     <button
                         onClick={handleSave}
-                        title={saved ? 'Remove from saved' : 'Save property'}
+                        aria-pressed={saved} aria-label={saved ? 'Remove from saved' : 'Save property'} title={saved ? 'Remove from saved' : 'Save property'}
                         className={`p-2 rounded-full backdrop-blur-sm transition-colors ${saved ? 'bg-red-500 text-white' : 'bg-white/20 text-white hover:bg-white/40'
                             }`}
                     >
@@ -88,7 +85,7 @@ const PropertyCard = ({ property, onSaveToggle }) => {
                     </button>
                     <button
                         onClick={handleCompare}
-                        title={isInCompare ? 'Remove from comparison' : 'Add to comparison'}
+                        aria-pressed={Boolean(isInCompare)} aria-label={isInCompare ? 'Remove from comparison' : 'Add to comparison'} title={isInCompare ? 'Remove from comparison' : 'Add to comparison'}
                         className={`p-2 rounded-full backdrop-blur-sm transition-colors ${isInCompare ? 'bg-primary text-white' : 'bg-white/20 text-white hover:bg-white/40'
                             }`}
                     >
@@ -97,6 +94,7 @@ const PropertyCard = ({ property, onSaveToggle }) => {
                 </div>
 
                 {/* Price */}
+                {!property.images?.length&&<span className="absolute bottom-3 right-3 px-2 py-1 text-[10px] bg-black/65 text-white">Illustrative</span>}
                 <div className="absolute bottom-3 left-3">
                     <span className="font-mono text-xl font-bold text-white">{formatPrice(property.price)}</span>
                 </div>
@@ -137,7 +135,7 @@ const PropertyCard = ({ property, onSaveToggle }) => {
                     </span>
                 </div>
             </div>
-        </Link>
+        </article>
     );
 };
 

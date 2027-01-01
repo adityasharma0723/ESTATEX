@@ -159,3 +159,26 @@
    while the page travels under the nav. Active state remains visible. */
 .ex-chrome-nav .ex-nav-inner{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(19,29,22,.82)}
 .ex-chrome-nav .ex-reading-line{display:none}
+
+/* Theme-specific glass, retaining the approved floating profile without GPU-heavy
+   backdrop sampling. The menu follows the user's current theme as well. */
+html:not(.dark) .ex-chrome-nav{
+  --nav-bg:#eae3d3;--nav-fg:#253127;--nav-line:#3e5b4549;--nav-accent:#32734a;
+}
+html:not(.dark) .ex-chrome-nav .ex-nav-inner{
+  background:rgba(244,237,221,.91);color:var(--nav-fg);border-color:rgba(64,91,66,.30);
+  box-shadow:0 7px 25px #29352323,inset 0 1px 0 #ffffffa8;
+}
+html:not(.dark) .ex-chrome-nav .ex-nav-links>a{color:#374639;opacity:.88;}
+html:not(.dark) .ex-chrome-nav .ex-nav-links>a.active,html:not(.dark) .ex-chrome-nav .ex-nav-links>a:hover{color:#152e1d;opacity:1}
+html:not(.dark) .ex-chrome-nav .ex-login,html:not(.dark) .ex-chrome-nav .ex-menu-trigger{color:#26382a}
+html:not(.dark) .ex-chrome-nav .ex-icon-btn:hover,html:not(.dark) .ex-chrome-nav .ex-menu-trigger:hover{background:#acc3ab55}
+html:not(.dark) .ex-chrome-nav .ex-signup{background:#344a38;color:#f9f2e3;border-color:#34523a;}
+html:not(.dark) .ex-chrome-nav .ex-signup:hover{background:#45694a;color:#fff8e9;border-color:#45694a}
+html:not(.dark) .ex-chrome-nav .ex-join-icon{background:#a7d1ad;color:#213f2a}
+html:not(.dark) .ex-chrome-nav :focus-visible{outline-color:#346646}
+html:not(.dark) .ex-menu-dialog{background:#eae3d3;color:#26382a;box-shadow:-25px 30px 80px #13171035;}
+html:not(.dark) .ex-menu-top,html:not(.dark) .ex-menu-bottom,html:not(.dark) .ex-menu-main nav a,html:not(.dark) .ex-menu-types a{border-color:#314b3930;}
+html:not(.dark) .ex-menu-main nav a:hover,html:not(.dark) .ex-menu-main nav a.active,html:not(.dark) .ex-menu-types a:hover,html:not(.dark) .ex-menu-bottom a:hover,html:not(.dark) .ex-menu-bottom button:hover{color:#357046}
+html:not(.dark) .ex-menu-dialog :focus-visible{outline-color:#346646}
+@media(prefers-reduced-transparency:reduce){html:not(.dark) .ex-chrome-nav .ex-nav-inner{background:#eee7d9}}

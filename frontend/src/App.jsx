@@ -8,6 +8,7 @@ import { useDarkMode } from './hooks/useDarkMode';
 // Layout
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import CompareTray from './components/property/CompareTray';
 import DashboardLayout from './components/layout/DashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -60,6 +61,7 @@ const PublicLayout = () => (
     <Navbar />
     <Outlet />
     <Footer />
+    <CompareTray />
   </>
 );
 

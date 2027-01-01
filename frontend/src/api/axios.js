@@ -3,8 +3,10 @@ import axios from 'axios';
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_URL || '/api',
     withCredentials: true,
+    timeout: 25000,
     headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
     },
 });
 
@@ -19,13 +21,20 @@ API.interceptors.request.use((config) => {
 
 // Response interceptor — handle 401
 API.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        // SPA host rewrites or proxy errors can return index.html with a 200.
+        // Never treat that as a successful API operation.
+        if (typeof response.data === 'string' || response.data == null) {
+            return Promise.reject(new Error('Unexpected server response'));
+        }
+        return response;
+    },
     (error) => {
-        if (error.response?.status === 401) {
+        if (error.response?.status === 401 && localStorage.getItem('token')) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
             // Don't redirect on login page
-            if (!window.location.pathname.includes('/login')) {
+            if (!['/login','/register','/forgot-password'].includes(window.location.pathname) && !window.location.pathname.startsWith('/reset-password/')) {
                 window.location.href = '/login';
             }
         }

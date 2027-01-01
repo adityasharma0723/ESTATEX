@@ -1,68 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HiMail } from 'react-icons/hi';
 import API from '../../api/axios';
-import toast from 'react-hot-toast';
-
-const ForgotPassword = () => {
-    const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [sent, setSent] = useState(false);
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        try {
-            await API.post('/auth/forgot-password', { email });
-            setSent(true);
-            toast.success('Reset link sent to your email');
-        } catch (err) {
-            toast.error(err.response?.data?.message || 'Failed to send reset email');
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-dark pt-16 px-4">
-            <div className="w-full max-w-md">
-                <div className="text-center mb-8">
-                    <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <HiMail className="w-8 h-8 text-primary" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Forgot Password?</h1>
-                    <p className="text-gray-500 dark:text-dark-text mt-1">Enter your email and we&apos;ll send a reset link</p>
-                </div>
-
-                {sent ? (
-                    <div className="bg-white dark:bg-dark-card rounded-2xl border border-gray-200 dark:border-dark-border p-8 text-center">
-                        <p className="text-4xl mb-4">📧</p>
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Check Your Email</h2>
-                        <p className="text-gray-500 dark:text-dark-text mt-2">We sent a password reset link to <strong>{email}</strong></p>
-                        <Link to="/login" className="inline-block mt-6 text-primary font-medium hover:text-primary-dark">
-                            Back to Login
-                        </Link>
-                    </div>
-                ) : (
-                    <form onSubmit={handleSubmit} className="bg-white dark:bg-dark-card rounded-2xl border border-gray-200 dark:border-dark-border p-8">
-                        <div className="mb-6">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Email Address</label>
-                            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-4 py-3 bg-gray-50 dark:bg-dark border border-gray-200 dark:border-dark-border rounded-xl text-sm focus:outline-none focus:border-primary"
-                                placeholder="you@example.com" />
-                        </div>
-                        <button type="submit" disabled={loading}
-                            className="w-full py-3 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white font-semibold rounded-xl">
-                            {loading ? 'Sending...' : 'Send Reset Link'}
-                        </button>
-                        <p className="text-center mt-4 text-sm text-gray-500">
-                            <Link to="/login" className="text-primary font-medium">Back to Login</Link>
-                        </p>
-                    </form>
-                )}
-            </div>
-        </div>
-    );
-};
-
-export default ForgotPassword;
+import AuthFrame,{AuthAction} from '../../components/layout/AuthFrame';
+export default function ForgotPassword(){
+  const [email,setEmail]=useState('');
+  const [loading,setLoading]=useState(false);
+  const [sent,setSent]=useState(false);
+  const [error,setError]=useState('');
+  async function submit(e){e.preventDefault();if(loading)return;setLoading(true);setError('');try{await API.post('/auth/forgot-password',{email:email.trim()});setSent(true)}catch(err){setError(err.response?.data?.message||'Could not request the reset link right now. Please try again.')}finally{setLoading(false)}}
+  return <AuthFrame title={sent?'Check your email.':'Forgot your password?'} description={sent?'If a matching account exists, follow the reset instructions delivered to your inbox.':'Enter the email address associated with your account.'}>
+    {sent?<AuthAction to="/login">Back to sign in</AuthAction>:<form onSubmit={submit} className="ex-auth-form" aria-busy={loading}>
+      <label className="ex-field">Email address<input name="email" autoComplete="email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
+      {error&&<div className="ex-form-status" role="alert" data-mode="error">{error}</div>}
+      <button className="ex-page-button" disabled={loading}>{loading?'Sending…':'Request reset link'} <span aria-hidden="true">↗</span></button>
+      <div className="ex-auth-bottom"><Link to="/login">Back to sign in</Link></div>
+    </form>}
+  </AuthFrame>
+}

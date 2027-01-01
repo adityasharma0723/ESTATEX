@@ -4,42 +4,46 @@ import API from '../../api/axios';
 export const loginUser = createAsyncThunk('auth/login', async (credentials, { rejectWithValue }) => {
     try {
         const { data } = await API.post('/auth/login', credentials);
+        if(!data?.token||!data?.user?._id)throw Error('Unexpected authentication response');
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         return data;
     } catch (err) {
-        return rejectWithValue(err.response?.data?.message || 'Login failed');
+        return rejectWithValue(err.response?.data?.message || 'Unable to sign in right now. Please try again.');
     }
 });
 
 export const registerUser = createAsyncThunk('auth/register', async (userData, { rejectWithValue }) => {
     try {
         const { data } = await API.post('/auth/register', userData);
+        if(!data?.token||!data?.user?._id)throw Error('Unexpected authentication response');
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         return data;
     } catch (err) {
-        return rejectWithValue(err.response?.data?.message || 'Registration failed');
+        return rejectWithValue(err.response?.data?.message || 'Unable to create your account right now. Please try again.');
     }
 });
 
 export const loadUser = createAsyncThunk('auth/loadUser', async (_, { rejectWithValue }) => {
     try {
         const { data } = await API.get('/auth/me');
+        if(!data?.user?._id)throw Error('Unexpected authentication response');
         return data;
     } catch (err) {
         return rejectWithValue(err.response?.data?.message || 'Not authenticated');
     }
 });
 
-const storedUser = localStorage.getItem('user');
+let storedUser=null;
+try { storedUser=JSON.parse(localStorage.getItem('user')||'null'); } catch {localStorage.removeItem('user');localStorage.removeItem('token');}
 
 const authSlice = createSlice({
     name: 'auth',
     initialState: {
-        user: storedUser ? JSON.parse(storedUser) : null,
+        user: storedUser,
         token: localStorage.getItem('token') || null,
-        loading: false,
+        loading: !!localStorage.getItem('token'),
         error: null,
         isAuthenticated: !!localStorage.getItem('token'),
     },
@@ -89,11 +93,16 @@ const authSlice = createSlice({
                 state.error = action.payload;
             })
             // Load user
+            .addCase(loadUser.pending, state=>{state.loading=true;})
             .addCase(loadUser.fulfilled, (state, action) => {
+                state.loading=false;
                 state.user = action.payload.user;
                 state.isAuthenticated = true;
             })
             .addCase(loadUser.rejected, (state) => {
+                state.loading=false;
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
                 state.user = null;
                 state.isAuthenticated = false;
                 state.token = null;

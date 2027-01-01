@@ -46,7 +46,7 @@ const Sidebar = ({ role }) => {
                 <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => dispatch(setSidebarOpen(false))} />
             )}
 
-            <aside className={`fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-64 bg-white dark:bg-dark-card border-r border-gray-200 dark:border-dark-border transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`fixed top-24 left-0 z-40 h-[calc(100vh-6rem)] overflow-y-auto w-64 bg-white dark:bg-dark-card border-r border-gray-200 dark:border-dark-border transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="flex items-center justify-between p-4 lg:hidden">
                     <span className="font-semibold text-gray-900 dark:text-white">Menu</span>
                     <button onClick={() => dispatch(setSidebarOpen(false))}>

@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchPropertyById, clearCurrent } from '../../store/slices/propertySlice';
+import { addToCompare, removeFromCompare } from '../../store/slices/uiSlice';
 import { formatPrice, formatDate } from '../../utils/helpers';
 import { HiLocationMarker, HiHeart, HiPhone, HiMail, HiShare, HiScale, HiStar, HiChat } from 'react-icons/hi';
 import { IoBedOutline, IoWaterOutline, IoResizeOutline } from 'react-icons/io5';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
 
-const PropertyDetails = () => {
-    const { id } = useParams();
+const PropertyDetailsView = ({id}) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { current: property, loading, error } = useSelector((state) => state.properties);
+    const { compareList } = useSelector(state => state.ui);
+    const isInCompare = compareList.some(p=>p._id===id);
     const { isAuthenticated, user } = useSelector((state) => state.auth);
     const [activeImg, setActiveImg] = useState(0);
     const [inquiry, setInquiry] = useState({ message: '', phone: '' });
@@ -20,19 +22,25 @@ const PropertyDetails = () => {
     const [avgRating, setAvgRating] = useState(0);
     const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
 
-    useEffect(() => {
-        dispatch(fetchPropertyById(id));
-        fetchReviews();
-        return () => dispatch(clearCurrent());
-    }, [id, dispatch]);
+    const fetchReviews = useCallback((signal) => API.get(`/reviews/property/${encodeURIComponent(id)}`,{signal})
+        .then(({data})=>{
+            if(!signal?.aborted){
+                setReviews(Array.isArray(data?.reviews)?data.reviews:[]);
+                setAvgRating(data?.avgRating||0);
+            }
+        }).catch(()=>{
+            if(!signal?.aborted) {
+                setReviews([]);
+                setAvgRating(0);
+            }
+        }),[id]);
 
-    const fetchReviews = async () => {
-        try {
-            const { data } = await API.get(`/reviews/property/${id}`);
-            setReviews(data.reviews);
-            setAvgRating(data.avgRating);
-        } catch { }
-    };
+    useEffect(() => {
+        const controller=new AbortController();
+        const request=dispatch(fetchPropertyById(id));
+        fetchReviews(controller.signal);
+        return () => {controller.abort();request.abort();dispatch(clearCurrent());};
+    }, [id, dispatch,fetchReviews]);
 
     const handleInquiry = async (e) => {
         e.preventDefault();
@@ -69,19 +77,21 @@ const PropertyDetails = () => {
         }
     };
 
-    const handleShare = () => {
-        navigator.clipboard.writeText(window.location.href);
-        toast.success('Link copied to clipboard!');
+    const handleShare = async () => {
+        try { await navigator.clipboard.writeText(window.location.href); toast.success('Link copied to clipboard!'); }
+        catch { toast.error('Could not copy. You can copy the URL from your browser.'); }
     };
 
     const handleCompare = () => {
-        toast.success('Added to compare list!');
+        if(isInCompare){dispatch(removeFromCompare(id));toast.success('Removed from comparison');}
+        else if(compareList.length>=3){toast.error('You can compare up to 3 properties');}
+        else {dispatch(addToCompare(property));toast.success('Added to comparison');}
     };
 
-    if (!loading && error) return <div className="min-h-screen pt-32 px-6 text-center"><p>Property unavailable.</p><Link to="/properties" className="text-primary underline">Back to properties</Link></div>;
+    if (!loading && error) return <div className="ex-page"><section className="ex-page-notice"><h2>{error==='Property not found'?'Property not found.':'Property unavailable.'}</h2><p>{error==='Property not found'?'This listing may no longer be available.':'We could not load this listing right now. Please try again later.'}</p><Link to="/properties" className="ex-page-link">Back to properties</Link></section></div>;
     if (loading || !property) {
         return (
-            <div className="min-h-screen bg-gray-50 dark:bg-dark pt-20">
+            <div className="min-h-screen bg-base-bg dark:bg-dark pt-24">
                 <div className="max-w-7xl mx-auto px-4 py-8">
                     <div className="h-96 skeleton rounded-2xl mb-8" />
                     <div className="h-8 w-1/2 skeleton rounded mb-4" />
@@ -91,14 +101,11 @@ const PropertyDetails = () => {
         );
     }
 
-    const images = property.images?.length > 0 ? property.images : [
-        'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800',
-        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800',
-        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800',
-    ];
+    const hasImages=Boolean(property.images?.length);
+    const images = hasImages ? property.images : ['/editorial/residence.webp'];
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-dark pt-20">
+        <div className="min-h-screen bg-base-bg dark:bg-dark pt-24">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Breadcrumb */}
                 <nav className="flex items-center space-x-2 text-sm text-gray-500 dark:text-dark-text mb-6">
@@ -111,12 +118,12 @@ const PropertyDetails = () => {
 
                 {/* Gallery */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-                    <div className="rounded-2xl overflow-hidden h-80 lg:h-[500px]">
-                        <img src={images[activeImg]} alt={property.title} className="w-full h-full object-cover" />
+                    <div className="relative rounded-2xl overflow-hidden h-80 lg:h-[500px]">
+                        <img src={images[activeImg]||images[0]} alt={hasImages?property.title:"Illustrative architectural concept"} className="w-full h-full object-cover" />{!hasImages&&<span className="absolute bottom-3 left-3 px-3 py-1 text-xs text-white bg-black/65">Illustrative concept – listing image unavailable</span>}
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         {images.slice(0, 4).map((img, i) => (
-                            <button key={i} onClick={() => setActiveImg(i)} className={`rounded-xl overflow-hidden h-36 lg:h-[240px] border-2 transition-colors ${activeImg === i ? 'border-primary' : 'border-transparent'}`}>
+                            <button key={i} type="button" aria-label={"View image "+(i+1)} aria-pressed={activeImg===i} onClick={() => setActiveImg(i)} className={`rounded-xl overflow-hidden h-36 lg:h-[240px] border-2 transition-colors ${activeImg === i ? 'border-primary' : 'border-transparent'}`}>
                                 <img src={img} alt="" className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
                             </button>
                         ))}
@@ -128,7 +135,7 @@ const PropertyDetails = () => {
                     <div className="lg:col-span-2 space-y-8">
                         {/* Header */}
                         <div>
-                            <div className="flex items-start justify-between">
+                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                                 <div>
                                     <div className="flex gap-2 mb-3">
                                         <span className={`px-3 py-1 rounded-full text-xs font-semibold text-white ${property.status === 'For Sale' ? 'bg-emerald-500' : 'bg-blue-500'}`}>
@@ -147,7 +154,7 @@ const PropertyDetails = () => {
                                         <span>{property.address}, {property.city}, {property.state} - {property.pincode}</span>
                                     </div>
                                 </div>
-                                <div className="text-right">
+                                <div className="sm:text-right">
                                     <p className="text-3xl font-bold text-primary">{formatPrice(property.price)}</p>
                                     {property.status === 'For Rent' && <small className="text-gray-500">/month</small>}
                                 </div>
@@ -178,15 +185,15 @@ const PropertyDetails = () => {
                             </div>
 
                             {/* Actions */}
-                            <div className="flex gap-3 mt-4">
+                            <div className="flex flex-wrap gap-3 mt-4">
                                 <button onClick={handleSave} title="Save property to your profile" className="flex items-center gap-2 px-4 py-2 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors">
                                     <HiHeart className="w-4 h-4" /> Save
                                 </button>
                                 <button onClick={handleShare} title="Copy property link to share" className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-dark-card text-gray-600 dark:text-gray-400 rounded-xl text-sm font-medium hover:bg-gray-200 transition-colors">
                                     <HiShare className="w-4 h-4" /> Share
                                 </button>
-                                <button onClick={handleCompare} title="Add property to comparison list" className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-xl text-sm font-medium hover:bg-primary/20 transition-colors">
-                                    <HiScale className="w-4 h-4" /> Compare
+                                <button onClick={handleCompare} title="Toggle property comparison" aria-pressed={isInCompare} className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-xl text-sm font-medium hover:bg-primary/20 transition-colors">
+                                    <HiScale className="w-4 h-4" /> {isInCompare ? 'Remove compare' : 'Compare'}
                                 </button>
                             </div>
                         </div>
@@ -292,7 +299,7 @@ const PropertyDetails = () => {
                                             try {
                                                 const { data } = await API.post(`/chat/${property._id}`, { agentId: property.agent._id });
                                                 navigate('/chat', { state: { activeChatId: data.chat._id } });
-                                            } catch (err) {
+                                            } catch {
                                                 toast.error('Failed to start chat');
                                             }
                                         }}
@@ -350,4 +357,4 @@ const PropertyDetails = () => {
     );
 };
 
-export default PropertyDetails;
+export default function PropertyDetails(){ const {id}=useParams();return <PropertyDetailsView key={id} id={id}/>; }
