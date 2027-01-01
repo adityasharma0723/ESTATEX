@@ -1,7 +1,8 @@
 import axios from 'axios';
+import { normalizeApiUrl } from './urls';
 
 const API = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || '/api',
+    baseURL: normalizeApiUrl(import.meta.env.VITE_API_URL),
     withCredentials: true,
     timeout: 25000,
     headers: {

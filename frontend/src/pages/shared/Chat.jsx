@@ -4,6 +4,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { fetchChats, setActiveChat, addMessage } from '../../store/slices/chatSlice';
 import API from '../../api/axios';
 import { io } from 'socket.io-client';
+import { resolveSocketUrl } from '../../api/urls';
 import { HiPaperAirplane, HiSparkles, HiExternalLink } from 'react-icons/hi';
 
 const AI_CHAT_ID = '__ai_assistant__';
@@ -32,7 +33,7 @@ const Chat = () => {
     useEffect(() => {
         dispatch(fetchChats());
 
-        socketRef.current = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000');
+        socketRef.current = io(resolveSocketUrl(import.meta.env.VITE_SOCKET_URL,import.meta.env.VITE_API_URL,import.meta.env.DEV));
         socketRef.current.emit('user_online', user?._id);
 
         socketRef.current.on('receive_message', (data) => {

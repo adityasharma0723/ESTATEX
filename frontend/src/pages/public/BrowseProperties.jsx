@@ -5,6 +5,7 @@ import { fetchProperties, setFilters, resetFilters } from '../../store/slices/pr
 import PropertyCard from '../../components/property/PropertyCard';
 import { HiAdjustments, HiX, HiSearch, HiHome, HiShieldCheck } from 'react-icons/hi';
 import { io } from 'socket.io-client';
+import { resolveSocketUrl } from '../../api/urls';
 import EditorialPage,{PageHero} from '../../components/layout/EditorialPage';
 
 const BrowseProperties = () => {
@@ -63,10 +64,7 @@ const BrowseProperties = () => {
     // Refresh the active query on published listing updates. Do not inject
     // unfiltered socket payloads into the current page or its pagination.
     useEffect(()=>{
-        const explicit=import.meta.env.VITE_SOCKET_URL;
-        const apiUrl=import.meta.env.VITE_API_URL;
-        const socketUrl=explicit||(apiUrl?.startsWith('http')?new URL(apiUrl).origin:import.meta.env.DEV?'http://localhost:5000':null);
-        if(!socketUrl)return;
+        const socketUrl=resolveSocketUrl(import.meta.env.VITE_SOCKET_URL,import.meta.env.VITE_API_URL,import.meta.env.DEV);
         const socket=io(socketUrl);
         const refresh=()=>setRetry(n=>n+1);
         ['property_added','property_updated','property_deleted','property_approved'].forEach(event=>socket.on(event,refresh));
