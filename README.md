@@ -17,7 +17,6 @@
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [API Endpoints](#api-endpoints)
-- [Screenshots](#screenshots)
 - [Deployment](#deployment)
 - [License](#license)
 
@@ -35,9 +34,9 @@ EstateX solves the fragmentation and trust gap in real estate discovery by unify
 
 | Stakeholder | Problem | Solution (EstateX Feature) | Impact |
 |---|---|---|---|
-| **🏠 Buyers / Renters** | Listings scattered across brokers, WhatsApp groups, and outdated classifieds. No real filtering. No record of agent conversations. | Advanced search & filters (location, price, type, bedrooms) + interactive Leaflet map view + Socket.io real-time chat with persistent history | A single trustworthy place to search, compare, and message agents directly — no more juggling ten disconnected channels |
-| **🏢 Agents** | No centralized tool to manage listings. No visibility into performance. Leads lost across calls, texts, and walk-ins. | Agent dashboard with full property CRUD, structured inquiry pipeline, and Recharts-powered listing analytics | A free, lightweight CRM — manage listings, capture leads, and track what's converting, all in one place |
-| **🛡 Admins / Platform Operators** | No way to moderate listing quality, fake agents, or unmoderated reviews. No platform-wide visibility. | Admin dashboard with RBAC-backed control over users, properties, blogs, and reviews + platform-wide analytics | Real moderation power to keep the marketplace clean, which keeps buyers and agents confident in using the platform |
+| **🏠 Buyers / Renters** | Listings scattered across brokers, WhatsApp groups, and outdated classifieds. No real filtering. No record of agent conversations. | Advanced search & filters (location, price, type, bedrooms) + interactive Leaflet map view + Socket.io real-time chat with persistent history | Designed to consolidate search, comparison and messaging into one interface |
+| **🏢 Agents** | No centralized tool to manage listings. No visibility into performance. Leads lost across calls, texts, and walk-ins. | Agent dashboard with full property CRUD, structured inquiry pipeline, and Recharts-powered listing analytics | Designed for structured listing and inquiry management |
+| **🛡 Admins / Platform Operators** | No way to moderate listing quality, fake agents, or unmoderated reviews. No platform-wide visibility. | Admin dashboard with RBAC-backed control over users, properties, blogs, and reviews + platform-wide analytics | Role-scoped moderation tools; real-world impact has not been measured |
 
 ---
 
@@ -120,7 +119,7 @@ EstateX solves the fragmentation and trust gap in real estate discovery by unify
 ## 📁 Project Structure
 
 ```
-Real_State/
+ESTATEX/
 ├── backend/
 │   ├── config/           # Database connection
 │   ├── controllers/      # Route handlers
@@ -181,7 +180,7 @@ Real_State/
 
 ### Prerequisites
 
-- **Node.js** ≥ 18
+- **Node.js** 22 LTS (compatible with the current Vite 7 / Express 5 toolchain)
 - **MongoDB** (local or Atlas cluster)
 - **Cloudinary** account (for image uploads)
 - **Stripe** account (for payments)
@@ -189,8 +188,8 @@ Real_State/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/adityasharma0723/ESTATE.git
-cd ESTATE
+git clone https://github.com/adityasharma0723/ESTATEX.git
+cd ESTATEX
 ```
 
 ### 2. Backend Setup
@@ -271,14 +270,17 @@ CLIENT_URL=http://localhost:5173
 
 ---
 
-## 🚢 Deployment
+## 🚢 Deployment and checks
 
-Both the frontend and backend include `vercel.json` configs for easy deployment on **Vercel**:
+- [Frontend demo](https://estateorg.vercel.app/) — Vite SPA hosted on Vercel.
+- The Node/Express API runs as a long-lived web service on Render, which supports persistent Socket.IO connections. Serverless configuration is retained in the repository, but do not assume a serverless deployment provides persistent WebSocket sessions.
+- Backend `CLIENT_URL` must match the exact frontend origin. Configure the frontend `VITE_API_URL` with the backend origin or explicit `/api` prefix; `frontend/src/api/urls.js` normalizes a bare origin and preserves an explicit API prefix.
+- Set deployment secrets in the service dashboards; do not commit `.env` files. Stripe/SMTP/Cloudinary features require valid independently authorized service credentials.
+- Verify the API health endpoint `/api/health` and public listing endpoints before attempting account registration or other write actions. Empty public listings are not proof that the underlying database is empty.
 
-1. Deploy the **backend** as a Vercel serverless function
-2. Deploy the **frontend** as a Vite static site on Vercel
-3. Set all environment variables in the Vercel dashboard
-4. Update `CLIENT_URL` to point to your deployed frontend URL
+Local URL regression tests: from `frontend/`, run `npm install` and `node --test tests/api-urls.test.js`. This suite covers REST prefixes, registration endpoint construction and Socket.IO origins; it is not a live end-to-end transaction test.
+
+Deployment build checks and public API health should be interpreted separately from authenticated functionality and payment integration.
 
 ---
 
